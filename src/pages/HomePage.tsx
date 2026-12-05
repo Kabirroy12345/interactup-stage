@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -153,16 +152,12 @@ export default function HomePage() {
               </span>
             </div>
 
-            <motion.h1
-              key={audience}
-              initial={{ opacity: 0.92, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35 }}
+            <h1
               className="font-display font-extrabold leading-[1.03] tracking-tight"
               style={{ fontSize: 'var(--text-hero)' }}
             >
               {t.hero.heroLine}
-            </motion.h1>
+            </h1>
 
             <p
               className="text-[var(--text-secondary)] max-w-2xl leading-relaxed"

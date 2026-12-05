@@ -10,9 +10,9 @@ import { ScrollProgress } from './ScrollProgress'
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { pathname, hash } = useLocation()
-  const { reducedMotion } = useDeviceTier()
+  const { reducedMotion, tier, isTouch } = useDeviceTier()
 
-  useLenis(reducedMotion)
+  useLenis(reducedMotion || isTouch || tier === 'lite')
 
   useEffect(() => {
     if (hash) {

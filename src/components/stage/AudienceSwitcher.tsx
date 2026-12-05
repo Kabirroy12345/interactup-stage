@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion'
 import { Sparkles } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { AUDIENCES, type AudienceId } from '../../data/audiences'
@@ -31,19 +30,12 @@ export function AudienceSwitcher() {
               role="tab"
               aria-selected={active}
               onClick={() => setAudience(item.id as AudienceId)}
-              className={`relative px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+              className={`relative px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer ${
                 active
-                  ? 'text-[var(--text-inverse)]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  ? 'bg-[var(--accent-stage)] text-[var(--text-inverse)] shadow-[0_6px_18px_-8px_var(--accent-stage-glow)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
               }`}
             >
-              {active && (
-                <motion.span
-                  layoutId="audience-active-pill"
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-full bg-[var(--accent-stage)] -z-10"
-                />
-              )}
               <span>{item.label}</span>
             </button>
           )
