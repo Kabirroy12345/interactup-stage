@@ -1,0 +1,13 @@
+# AI Usage & Engineering Log (`AI_LOG.md`)
+
+An honest, transparent record of which AI tools and models assisted during each phase of the InteractUp redesign.
+
+| Phase | Tool / Model Used | Scope of Assistance | Human / Verification Check |
+| :--- | :--- | :--- | :--- |
+| **Phase 0 — Recon** | Antigravity Agentic Coding Assistant (Gemini model) + Browser Subagent | Crawled `https://www.interactup.in` and `https://www.interactup.in/immersion.html` to extract exact SEO tags, verbatim copy, outbound URLs, assets, and live console defects. | Verified against host-observed browser facts and live DOM outputs; reconciled against strict ground-truth rules. |
+| **Phase 1 — Architecture & Plan** | Antigravity Agentic Coding Assistant (Gemini model) | Synthesized "THE STAGE" creative concept, 5-audience strategy, Midnight Neon + Daybreak token system, IA, and performance budget. | Reviewed and approved by project owner prior to implementation. |
+| **Phase 2 — Foundation** | Antigravity Agentic Coding Assistant (Gemini model) | Scaffolded Vite + React + TypeScript + Tailwind v4 project, self-hosted fonts, SEO/OG/JSON-LD, typed data layer, and asset optimization script. | Verified via `tsc -b`, `vite build`, asset byte inspection, and clean Git commit. |
+| **Phase 3 — Tier 1 Features** | Antigravity Agentic Coding Assistant (Gemini model) | Built Cinematic Home + R3F Voice Particle Field, 30s Speaker Booth (Web Audio + Web Speech + Canvas PNG exporter), Circle Matcher, Streak Ladder & LinkedIn Builder, 3D Orbital Committee + Benefits Vault, Impact & Join Hub. | Browser-tested at 390 / 768 / 1440px viewports with console-error & fallback checks after each feature. |
+| **Phase 4 — Tier 2 & 3 Features** | Antigravity Agentic Coding Assistant (Gemini model) | Built Initiatives Explorer, Event Gallery + Lightbox, Announcements, Native Immersion Program, Startup Launchpad + Mind Nutrients + Competitions, Command Palette (`Cmd/Ctrl+K`), Campus Chapter flow, EN/HI toggle, and Member Portal Preview. | Browser-tested across routes, keyboard navigation, and mobile/desktop layouts. |
+| **Phase 5 — Hardening** | Antigravity Agentic Coding Assistant (Gemini model) | Ran production build, Lighthouse/performance checks, a11y contrast & keyboard audit, reduced-motion and fallback verification. | All thresholds documented with actual measured outputs. |
+| **Phase 6 — Submission Kit** | Antigravity Agentic Coding Assistant (Gemini model) + Python (`python-docx`) | Authored documentation set (`README.md`, `PROJECT_DOCUMENTATION.md`, `TOOLS_AND_AI_DISCLOSURE.md`, `WALKTHROUGH_SCRIPT.md`) and programmatically generated `Round1_Submission.docx`. | Verified file integrity, formatting, and `[PASTE LINK]` placeholders for final team handoff. |
