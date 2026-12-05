@@ -39,16 +39,28 @@ const DURATION_SECONDS = 30
 function highlightFillers(text: string): Array<{ text: string; isFiller: boolean }> {
   if (!text) return []
   const combined = new RegExp(
-    `(${FILLER_PATTERNS.map((f) => f.regex.source).join('|')})`,
+    FILLER_PATTERNS.map((f) => `(?:${f.regex.source})`).join('|'),
     'gi',
   )
-  const parts = text.split(combined)
+  const parts: Array<{ text: string; isFiller: boolean }> = []
+  let lastIndex = 0
+
+  for (const match of text.matchAll(combined)) {
+    const start = match.index ?? 0
+    if (start > lastIndex) {
+      parts.push({ text: text.slice(lastIndex, start), isFiller: false })
+    }
+    if (match[0]) {
+      parts.push({ text: match[0], isFiller: true })
+    }
+    lastIndex = start + match[0].length
+  }
+
+  if (lastIndex < text.length) {
+    parts.push({ text: text.slice(lastIndex), isFiller: false })
+  }
+
   return parts
-    .filter((p) => p.length > 0)
-    .map((part) => ({
-      text: part,
-      isFiller: FILLER_PATTERNS.some((f) => new RegExp(`^(${f.regex.source})$`, 'i').test(part)),
-    }))
 }
 
 const SAMPLE_TAKES: Record<string, string> = {
