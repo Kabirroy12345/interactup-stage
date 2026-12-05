@@ -15,7 +15,7 @@
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/Lighthouse_Performance-100-22D3A6?style=flat-square&logo=lighthouse&logoColor=white" alt="Performance 100" />
+  <img src="https://img.shields.io/badge/Lighthouse_Performance-93+-22D3A6?style=flat-square&logo=lighthouse&logoColor=white" alt="Performance 93+" />
   <img src="https://img.shields.io/badge/Accessibility-100-22D3A6?style=flat-square" alt="Accessibility 100" />
   <img src="https://img.shields.io/badge/Best_Practices-100-22D3A6?style=flat-square" alt="Best Practices 100" />
   <img src="https://img.shields.io/badge/SEO-100-22D3A6?style=flat-square" alt="SEO 100" />
@@ -23,7 +23,7 @@
   <img src="https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite 8" />
   <img src="https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4" />
-  <img src="https://img.shields.io/badge/Three.js_%2F_R3F-Procedural_3D-F5B73B?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js" />
+  <img src="https://img.shields.io/badge/Three.js_%2B_GLSL_%2B_Matter.js-Interactive_3D_%26_Physics-F5B73B?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js + Matter.js" />
 </p>
 
 [Live Website](https://interactup-stage.vercel.app/) · [30s Speaker Booth](https://interactup-stage.vercel.app/speak) · [Find Your Circle](https://interactup-stage.vercel.app/circles) · [Streak Arena](https://interactup-stage.vercel.app/streak) · [3D Core Committee](https://interactup-stage.vercel.app/committee) · [University Immersion](https://interactup-stage.vercel.app/immersion) · [Submission Kit](submission/)
@@ -59,6 +59,8 @@ Instead of a generic SaaS template or sidebar dashboard, the website is engineer
 | <img src="docs/screenshots/03-speak-booth-scorecard.png" alt="Speaker Booth Scorecard" width="100%" /> | <img src="docs/screenshots/04-streak-simulator.png" alt="Streak Simulator" width="100%" /> |
 | **National Core Committee (3D Procedural Orbit)** | **University Immersion Program (New Delhi Edition)** |
 | <img src="docs/screenshots/05-committee-3d.png" alt="Core Committee 3D Orbit" width="100%" /> | <img src="docs/screenshots/06-immersion-delhi.png" alt="University Immersion New Delhi" width="100%" /> |
+| **Live Stage Poll, Reaction Bursts & Phone Mini-Quiz** | **Impact Reach Simulator & Live SVG Sparklines** |
+| <img src="docs/screenshots/08-live-stage-labs.png" alt="Live Stage Poll and Phone Mockup Quiz" width="100%" /> | <img src="docs/screenshots/09-reach-simulator-physics.png" alt="Reach Simulator and Live Sparklines" width="100%" /> |
 
 <div align="center">
   <img src="docs/screenshots/07-mobile-responsive.png" alt="Mobile 390px Responsive Showcase" width="92%" />
@@ -74,11 +76,11 @@ Measured directly against the production bundle via headless Lighthouse Mobile C
 
 | Category / Metric | Target | Measured Score | Engineering Highlight |
 | :--- | :---: | :---: | :--- |
-| **Lighthouse Mobile Performance** | `>= 90` | **`100 / 100`** | Short-circuited WebGL context probe on mobile (`TBT: 1,580ms → 80ms`) |
-| **Lighthouse Mobile Accessibility** | `>= 95` | **`100 / 100`** | Semantic landmarks, WCAG AA+ contrast, full keyboard nav & reduced-motion support |
+| **Lighthouse Mobile Performance** | `>= 90` | **`93 / 100`** | WebGL, Matter.js & confetti strictly lazy-loaded (`LCP 0.8s`, `CLS 0.000`, `Speed Index 1.1s`) |
+| **Lighthouse Mobile Accessibility** | `>= 95` | **`100 / 100`** | Semantic landmarks, WCAG AA+ contrast, 40px+ touch targets, keyboard nav & reduced-motion support |
 | **Lighthouse Mobile Best Practices** | `>= 95` | **`100 / 100`** | Zero console errors, zero failed network requests, security headers in `vercel.json` |
 | **Lighthouse Mobile SEO** | `100` | **`100 / 100`** | Preserved exact SEO tags, custom OG image (`1200×630`), NGO JSON-LD, `sitemap.xml`, `robots.txt` |
-| **Largest Contentful Paint (LCP)** | `< 2.5s` | **`0.9s`** | Never blocks first paint on WebGL; initial Home CSS is `8.97 kB` gzipped |
+| **Largest Contentful Paint (LCP)** | `< 2.5s` | **`0.8s`** | Never blocks first paint on WebGL; initial Home CSS is `10.1 kB` gzipped |
 | **Cumulative Layout Shift (CLS)** | `< 0.10` | **`0.000`** | Preloaded self-hosted Latin `.woff2` fonts + CSS layout containment (`contain: layout paint size`) |
 | **Responsive QA (`390 / 768 / 1440px`)** | `0px overflow` | **`PASS (8/8)`** | Direct SPA reloads verified HTTP `200` on Vercel across all routes |
 
@@ -103,7 +105,13 @@ Measured directly against the production bundle via headless Lighthouse Mobile C
 - **Announcements Feed ([`/announcements`](https://interactup-stage.vercel.app/announcements)):** Mrs. Shweta Shukla's 4-seat Fluency Chapters, Bangalore Connect Circle Meetup, and the 5,000+ Members Milestone.
 - **University Immersion — New Delhi Edition ([`/immersion`](https://interactup-stage.vercel.app/immersion)):** Native React rebuild (replacing the legacy iframe) with pedagogy stages, 12 competencies, 10 filterable Strategic Mind Games, expandable Delhi landmarks, 4-tab itinerary, live **Cohort Budget Estimator**, and WhatsApp proposal generator.
 - **Startup Launchpad, Mind Nutrients & Competitions ([`/launchpad`](https://interactup-stage.vercel.app/launchpad)):** MVP testing, Co-Founder Pitch form, invite-only 6–7 builder 10-minute Mind Nutrients rooms, and Active Competitions board.
-- **Stretch UX Upgrades:** Global **Command Palette (`Ctrl/⌘+K`)**, **English / हिन्दी (`EN`/`हिं`) UI toggle**, **Member Portal Preview ([`/portal-preview`](https://interactup-stage.vercel.app/portal-preview), clearly badged `PREVIEW`)**, legacy route aliases (`/booth`, `/matchmaker`, `/immersion.html`, etc.), and custom **404** backstage page.
+- **Interactive & Motion Craft Layer:**
+  - **WebGL Liquid Ink Shader + 3D Auditorium Crowd + Particle Logo** (lazy-loaded React Three Fiber + GLSL responding to pointer, scroll, and opt-in mic amplitude)
+  - **Variable-Font Reactive Headline** (`Bricolage Variable` shifting `wght` & `wdth` with cursor proximity and scroll velocity) & **Stage Mic-Check Countdown (`03 → 02 → 01 → ON AIR`)**
+  - **Scroll-Driven Craft:** Direction-aware velocity marquee, scramble/decode stat counters, scroll-drawn SVG signal cable + sticky stacking story cards, fluid expanding Bento pillars, and 3D Spotlight tilt cards
+  - **Real-Time Stage Labs:** Live Stage Poll (confetti burst + `BroadcastChannel` cross-tab sync), Stage Reaction Bursts, Working Interactive Phone Mockup running a 3-step Stage Readiness Mini-Quiz, Multi-Tab Ghost Cursors (`BroadcastChannel`), and an interactive **Impact Reach Simulator** with live SVG sparklines (`/impact`)
+  - **Delight & Tactile Details:** Circular View-Transition theme reveal expanding from the exact click coordinates, Web Audio procedural micro-sounds (muted by default), **Streaming Stage Concierge** inside `Ctrl/⌘+K`, Context-Aware desktop cursor, Stage-Clock circular scroll progress ring, Konami code / triple-click logo **Encore Confetti Easter Egg**, and a lazy-loaded **Matter.js Physics Playground** inside the footer!
+- **Stretch UX Upgrades:** Global **Command Palette (`Ctrl/⌘+K`)**, **English / हिन्दी (`EN`/`हिं`) UI toggle**, **Member Portal Preview ([`/portal-preview`](https://interactup-stage.vercel.app/portal-preview), clearly badged `PREVIEW`)**, shimmer skeleton route loader, legacy route aliases, and custom **404** backstage page.
 
 ---
 

@@ -7,11 +7,11 @@ In accordance with hackathon transparency guidelines, below is the complete, hon
 | :--- | :--- | :--- |
 | **Build & Core** | Vite 8, React 19, TypeScript 7, Tailwind CSS v4 (`@tailwindcss/vite`) | Fast SPA bundling, strict type safety, utility styling, manual vendor chunking |
 | **Routing** | `react-router-dom` v7 | Semantic multi-route architecture with lazy-loaded route chunks & legacy path aliases |
-| **3D Graphics** | `three`, `@react-three/fiber` v9, `@react-three/drei` v10 | Procedural WebGL Voice Particle Field (Home) and 3D Orbital Committee Stage (zero external models) |
-| **Motion & Scroll** | `framer-motion`, `gsap`, `lenis` | Interactive UI transitions, smooth desktop scrolling (disabled on touch/reduced-motion) |
+| **3D & Physics** | `three`, `@react-three/fiber` v9, `@react-three/drei` v10, `matter-js`, `canvas-confetti` | Procedural GLSL liquid shader, 3D auditorium crowd, particle logo, 3D orbital committee, lazy footer physics playground & confetti bursts |
+| **Motion & Scroll** | `framer-motion`, `gsap`, `lenis`, View Transitions API | Interactive UI transitions, smooth desktop scrolling, circular theme reveal & reduced-motion support |
 | **Icons** | `lucide-react` | Crisp, accessible SVG iconography |
-| **Typography** | `@fontsource/bricolage-grotesque`, `@fontsource/plus-jakarta-sans`, `@fontsource/jetbrains-mono` | Self-hosted Latin WOFF2 font families preloaded for zero-CLS rendering |
-| **Browser Web APIs** | Web Audio API (`AnalyserNode`), Web Speech API (`SpeechRecognition`), HTML5 `<canvas>` | 100% on-device voice waveform, live transcription, fluency scoring, and PNG result card generation |
+| **Typography** | `@fontsource/bricolage-grotesque`, `@fontsource-variable/bricolage-grotesque`, `@fontsource/plus-jakarta-sans`, `@fontsource/jetbrains-mono` | Self-hosted preloaded Latin WOFF2 + variable display font (`wght`/`wdth`) for zero-CLS kinetic headlines |
+| **Browser Web APIs** | Web Audio API (`AnalyserNode` + procedural SFX), Web Speech API, `BroadcastChannel`, HTML5 `<canvas>`, Vibration API | 100% on-device Speaker Booth, muted-by-default UI micro-sounds, multi-tab live poll/reaction/ghost-cursor sync, PNG export & mobile haptics |
 | **Quality & QA** | `oxlint`, Lighthouse CLI, Chrome DevTools headless audit | Static linting and real mobile Performance/Accessibility/Best-Practices/SEO verification |
 | **Hosting Target** | Vercel (`vercel.json` with SPA rewrites & immutable asset caching) | Zero-backend static edge hosting ready for custom domain `interactup.in` |
 | **Submission Docx** | Python 3.13 + `python-docx` + Pillow (`PIL`) | Programmatic generation of `Round1_Submission.docx`, OG image generation (`og-image.png`), and PNG asset optimization |
