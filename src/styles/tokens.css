@@ -119,10 +119,29 @@
   );
 }
 
+/* Metric-matched fallbacks to prevent CLS during self-hosted webfont swap */
+@font-face {
+  font-family: 'Bricolage Fallback';
+  src: local('Arial'), local('Segoe UI'), local('Helvetica Neue');
+  size-adjust: 97%;
+  ascent-override: 96%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Jakarta Fallback';
+  src: local('Segoe UI'), local('Arial'), local('Helvetica Neue');
+  size-adjust: 101%;
+  ascent-override: 97%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
 /* Shared Typography, Spacing, Radii & Motion Tokens */
 :root {
-  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
-  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Bricolage Fallback', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', 'Jakarta Fallback', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* Fluid Type Scale */
