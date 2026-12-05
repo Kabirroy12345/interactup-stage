@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { soundEngine, triggerHaptic } from '../../utils/soundEngine'
 
 type Variant = 'primary' | 'gold' | 'outline' | 'ghost'
 type Size = 'sm' | 'md' | 'lg'
@@ -62,6 +63,12 @@ export function MagneticButton({
 
   const reset = () => setOffset({ x: 0, y: 0 })
 
+  const handleClick = () => {
+    soundEngine.playPop()
+    triggerHaptic(8)
+    onClick?.()
+  }
+
   const baseClass = `inline-flex items-center justify-center rounded-full transition-all duration-200 cursor-pointer select-none disabled:opacity-45 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`
   const style =
     offset.x !== 0 || offset.y !== 0
@@ -77,7 +84,7 @@ export function MagneticButton({
         href={url}
         target={external || !isMail ? '_blank' : undefined}
         rel={external || !isMail ? 'noopener noreferrer' : undefined}
-        onClick={onClick}
+        onClick={handleClick}
         onMouseMove={handleMove}
         onMouseLeave={reset}
         aria-label={ariaLabel}
@@ -94,7 +101,7 @@ export function MagneticButton({
       <a
         ref={ref as React.RefObject<HTMLAnchorElement>}
         href={to}
-        onClick={onClick}
+        onClick={handleClick}
         onMouseMove={handleMove}
         onMouseLeave={reset}
         aria-label={ariaLabel}
@@ -111,7 +118,7 @@ export function MagneticButton({
       <Link
         ref={ref as React.RefObject<HTMLAnchorElement>}
         to={to}
-        onClick={onClick}
+        onClick={handleClick}
         onMouseMove={handleMove}
         onMouseLeave={reset}
         aria-label={ariaLabel}

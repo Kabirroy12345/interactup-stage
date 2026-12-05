@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ArrowUpRight, Building2, CheckCircle2, Handshake, Mail, MessageCircle, ShieldCheck } from 'lucide-react'
+import { ReachSimulator } from '../components/interactive/ReachSimulator'
 import { MagneticButton } from '../components/ui/MagneticButton'
 import { StatCounter } from '../components/ui/StatCounter'
 import { buildWhatsAppUrl, OUTBOUND_LINKS } from '../data/site'
@@ -62,6 +63,9 @@ export default function ImpactPage() {
             ))}
           </div>
         </section>
+
+        {/* Interactive Campus & Brand Reach Simulator (Live Sparklines + Odometer Counters) */}
+        <ReachSimulator />
 
         {/* Principles */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-4">

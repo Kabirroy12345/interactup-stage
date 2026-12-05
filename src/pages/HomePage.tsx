@@ -12,14 +12,19 @@ import {
   Volume2,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useApp } from '../context/AppContext'
-import { dataService } from '../services/dataService'
+import { LiveStageLabs } from '../components/interactive/LiveStageLabs'
 import { AudienceSwitcher } from '../components/stage/AudienceSwitcher'
+import { FluidBentoPillars } from '../components/stage/FluidBentoPillars'
 import { StageScrollStory } from '../components/stage/StageScrollStory'
+import { VariableHeadline } from '../components/stage/VariableHeadline'
+import { VelocityMarquee } from '../components/stage/VelocityMarquee'
 import { VoiceFieldWrapper } from '../components/stage/VoiceFieldWrapper'
 import { MagneticButton } from '../components/ui/MagneticButton'
+import { SpotlightCard } from '../components/ui/SpotlightCard'
 import { StatCounter } from '../components/ui/StatCounter'
+import { useApp } from '../context/AppContext'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { dataService } from '../services/dataService'
 
 export default function HomePage() {
   const { audience, t } = useApp()
@@ -101,24 +106,25 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* HERO: THE STAGE */}
-      <section className="relative overflow-hidden pt-6 pb-16 sm:pt-10 sm:pb-24 min-h-[82vh] flex flex-col justify-center">
+      {/* HERO: THE STAGE (WebGL Liquid Shader + 3D Auditorium Crowd + Particle Logo + Variable Type) */}
+      <section className="relative overflow-hidden pt-6 pb-16 sm:pt-10 sm:pb-24 min-h-[84vh] flex flex-col justify-center">
         <VoiceFieldWrapper amplitudeRef={amplitudeRef} liveAmplitude={liveAmp} />
 
         <div className="stage-container relative z-10 space-y-8">
-          {/* Top Audience Switcher */}
+          {/* Top Audience Switcher + Opt-In Voice Toggle */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <AudienceSwitcher />
 
             <button
               type="button"
               onClick={toggleHeroMic}
+              data-cursor="MIC"
               className={`self-start lg:self-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                 micReactive
                   ? 'bg-[var(--accent-live-soft)] border-[var(--accent-live)] text-[var(--accent-live)]'
                   : 'bg-[var(--bg-glass)] border-[var(--border-hairline)] text-[var(--text-secondary)] hover:border-[var(--border-accent)] hover:text-[var(--text-primary)]'
               }`}
-              title="Opt in to let the background particle field pulse with your voice (processed locally only)"
+              title="Opt in to let the background WebGL liquid & particle field pulse with your voice (processed locally only)"
             >
               {micReactive ? (
                 <>
@@ -152,12 +158,7 @@ export default function HomePage() {
               </span>
             </div>
 
-            <h1
-              className="font-display font-extrabold leading-[1.03] tracking-tight"
-              style={{ fontSize: 'var(--text-hero)' }}
-            >
-              {t.hero.heroLine}
-            </h1>
+            <VariableHeadline text={t.hero.heroLine} />
 
             <p
               className="text-[var(--text-secondary)] max-w-2xl leading-relaxed"
@@ -168,11 +169,13 @@ export default function HomePage() {
 
             {/* Primary & Secondary CTAs */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <MagneticButton to={profile.primaryCta.to} variant="primary" size="lg">
-                <Mic className="w-4 h-4" aria-hidden="true" />
-                <span>{profile.primaryCta.label}</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </MagneticButton>
+              <span data-cursor="START">
+                <MagneticButton to={profile.primaryCta.to} variant="primary" size="lg">
+                  <Mic className="w-4 h-4" aria-hidden="true" />
+                  <span>{profile.primaryCta.label}</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </MagneticButton>
+              </span>
 
               <MagneticButton to={profile.secondaryCta.to} variant="outline" size="lg">
                 <span>{profile.secondaryCta.label}</span>
@@ -190,7 +193,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Audience-Tailored Bento Cards */}
+          {/* Audience-Tailored 3D Spotlight Tilt Bento Cards */}
           <div className="pt-4">
             <div className="flex items-center justify-between gap-4 mb-3">
               <p className="font-mono-tech text-xs uppercase tracking-[0.14em] text-[var(--text-muted)]">
@@ -206,35 +209,33 @@ export default function HomePage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {profile.featuredCards.map((card, i) => (
-                <Link
-                  key={card.title}
-                  to={card.to}
-                  className="stage-card stage-card-interactive p-5 sm:p-6 flex flex-col justify-between gap-4 group"
-                >
-                  <div className="space-y-2.5">
-                    <span
-                      className={`inline-block px-2.5 py-1 rounded-full font-mono-tech text-[11px] uppercase tracking-[0.1em] ${
-                        i === 0
-                          ? 'bg-[var(--accent-stage-soft)] text-[var(--accent-stage)]'
-                          : i === 1
-                            ? 'bg-[var(--accent-gold-soft)] text-[var(--accent-gold)]'
-                            : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
-                      }`}
-                    >
-                      {card.badge}
-                    </span>
-                    <h2 className="font-display font-bold text-lg sm:text-xl text-[var(--text-primary)] group-hover:text-[var(--accent-stage)] transition-colors">
-                      {card.title}
-                    </h2>
-                    <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                      {card.description}
-                    </p>
-                  </div>
+                <Link key={card.title} to={card.to} className="block group">
+                  <SpotlightCard cursorLabel="OPEN" className="p-5 sm:p-6 h-full">
+                    <div className="space-y-2.5">
+                      <span
+                        className={`inline-block px-2.5 py-1 rounded-full font-mono-tech text-[11px] uppercase tracking-[0.1em] ${
+                          i === 0
+                            ? 'bg-[var(--accent-stage-soft)] text-[var(--accent-stage)]'
+                            : i === 1
+                              ? 'bg-[var(--accent-gold-soft)] text-[var(--accent-gold)]'
+                              : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+                        }`}
+                      >
+                        {card.badge}
+                      </span>
+                      <h2 className="font-display font-bold text-lg sm:text-xl text-[var(--text-primary)] group-hover:text-[var(--accent-stage)] transition-colors">
+                        {card.title}
+                      </h2>
+                      <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                        {card.description}
+                      </p>
+                    </div>
 
-                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--accent-stage)]">
-                    {card.cta}
-                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </span>
+                    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--accent-stage)] pt-4">
+                      {card.cta}
+                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                    </span>
+                  </SpotlightCard>
                 </Link>
               ))}
             </div>
@@ -242,25 +243,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* MARQUEE OF INITIATIVES */}
-      <div
-        aria-label="InteractUp movement highlights"
-        className="border-y border-[var(--border-hairline)] bg-[var(--bg-elevated)] py-3.5 overflow-hidden"
-      >
-        <div className="animate-stage-marquee gap-8 items-center">
-          {[...marqueeItems, ...marqueeItems].map((item, idx) => (
-            <span
-              key={`${item}-${idx}`}
-              className="inline-flex items-center gap-3 text-xs sm:text-sm font-mono-tech uppercase tracking-[0.12em] text-[var(--text-secondary)] whitespace-nowrap px-3"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-gold)]" aria-hidden="true" />
-              {item}
-            </span>
-          ))}
-        </div>
+      {/* SHAPE-MORPH TRANSITION SEAM + DIRECTION-AWARE VELOCITY MARQUEE */}
+      <div className="relative">
+        <div
+          aria-hidden="true"
+          className="h-6 w-full bg-[var(--bg-elevated)] stage-morph-seam -mb-1"
+        />
+        <VelocityMarquee items={marqueeItems} />
       </div>
 
-      {/* VERIFIED IMPACT COUNTERS */}
+      {/* VERIFIED IMPACT COUNTERS (Scramble-Decode + Spotlight Tilt) */}
       <section aria-labelledby="stats-heading" className="stage-section">
         <div className="stage-container">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
@@ -277,71 +269,54 @@ export default function HomePage() {
               </h2>
             </div>
             <MagneticButton to="/impact" variant="outline" size="sm">
-              <span>Inspect Impact &amp; Partners</span>
+              <span>Inspect Impact &amp; Reach Simulator</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </MagneticButton>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {stats.map((stat) => (
-              <div key={stat.id} className="stage-card p-6 flex flex-col justify-between gap-3">
+              <SpotlightCard key={stat.id} tilt={false} className="p-6">
                 <StatCounter value={stat.value} suffix={stat.suffix} accent={stat.accent} />
-                <div>
+                <div className="mt-3">
                   <h3 className="font-display font-bold text-base sm:text-lg text-[var(--text-primary)]">
                     {stat.label}
                   </h3>
                   <p className="text-sm text-[var(--text-secondary)] mt-1">{stat.detail}</p>
                 </div>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
         </div>
       </section>
 
-      {/* PINNED 6-CHAPTER SCROLL STORY */}
+      {/* SCROLL-DRAWN SVG SIGNAL PATH + STICKY STACKING 6-CHAPTER STORY */}
       <StageScrollStory />
 
-      {/* THREE CORE PILLARS */}
+      {/* FLUID EXPANDING BENTO PILLARS */}
       <section aria-labelledby="pillars-heading" className="stage-section">
         <div className="stage-container">
-          <div className="max-w-2xl space-y-2 mb-10">
-            <span className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-stage)]">
-              Why 5,000+ Students Stay
-            </span>
-            <h2
-              id="pillars-heading"
-              className="font-display font-extrabold"
-              style={{ fontSize: 'var(--text-h2)' }}
-            >
-              Three pillars built for development and genuine happiness.
-            </h2>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div className="max-w-2xl space-y-2">
+              <span className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--accent-stage)]">
+                Why 5,000+ Students Stay · Click Any Pillar to Expand
+              </span>
+              <h2
+                id="pillars-heading"
+                className="font-display font-extrabold"
+                style={{ fontSize: 'var(--text-h2)' }}
+              >
+                Three pillars built for development and genuine happiness.
+              </h2>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {pillars.map((pillar) => (
-              <div key={pillar.id} className="stage-card p-6 sm:p-7 flex flex-col justify-between gap-5">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono-tech text-xs text-[var(--accent-gold)]">
-                      PILLAR {pillar.index}
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-subtle)] font-mono-tech text-[10px] tracking-[0.14em] text-[var(--text-muted)]">
-                      {pillar.stageCue}
-                    </span>
-                  </div>
-                  <h3 className="font-display font-bold text-xl">{pillar.title}</h3>
-                  <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--accent-stage)]">
-                    {pillar.subtitle}
-                  </p>
-                  <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                    {pillar.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <FluidBentoPillars pillars={pillars} />
         </div>
       </section>
+
+      {/* REAL-TIME INTERACTIVE STAGE LABS (Live Poll + Confetti + Reaction Bursts + Working Phone Quiz) */}
+      <LiveStageLabs />
 
       {/* ACTIVE COMPETITIONS & ANNOUNCEMENTS BENTO */}
       <section
@@ -372,7 +347,7 @@ export default function HomePage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {competitions.map((comp) => (
-                <div key={comp.id} className="stage-card stage-card-interactive p-6 flex flex-col justify-between gap-5">
+                <SpotlightCard key={comp.id} cursorLabel="JOIN" className="p-6">
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="px-2.5 py-1 rounded-full bg-[var(--accent-stage-soft)] text-[var(--accent-stage)] text-[11px] font-semibold">
@@ -388,18 +363,20 @@ export default function HomePage() {
                     </p>
                   </div>
 
-                  <MagneticButton
-                    href={comp.isExternal ? comp.ctaHref : undefined}
-                    to={!comp.isExternal ? comp.ctaHref : undefined}
-                    external={comp.isExternal}
-                    variant="outline"
-                    size="sm"
-                    className="w-full"
-                  >
-                    <span>{comp.ctaLabel}</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </MagneticButton>
-                </div>
+                  <div className="pt-5">
+                    <MagneticButton
+                      href={comp.isExternal ? comp.ctaHref : undefined}
+                      to={!comp.isExternal ? comp.ctaHref : undefined}
+                      external={comp.isExternal}
+                      variant="outline"
+                      size="sm"
+                      className="w-full"
+                    >
+                      <span>{comp.ctaLabel}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </MagneticButton>
+                  </div>
+                </SpotlightCard>
               ))}
             </div>
           </div>
@@ -418,7 +395,7 @@ export default function HomePage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {announcements.map((item) => (
-                <div key={item.id} className="stage-card p-5 flex flex-col justify-between gap-4">
+                <SpotlightCard key={item.id} tilt={false} className="p-5">
                   <div className="space-y-2">
                     <span className="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[var(--accent-gold)]">
                       {item.tag}
@@ -428,24 +405,26 @@ export default function HomePage() {
                       {item.summary}
                     </p>
                   </div>
-                  {item.isExternal ? (
-                    <a
-                      href={item.ctaHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-stage)] hover:underline"
-                    >
-                      {item.ctaLabel} <ArrowUpRight className="w-3.5 h-3.5" />
-                    </a>
-                  ) : (
-                    <Link
-                      to={item.ctaHref}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-stage)] hover:underline"
-                    >
-                      {item.ctaLabel} <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  )}
-                </div>
+                  <div className="pt-4">
+                    {item.isExternal ? (
+                      <a
+                        href={item.ctaHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-stage)] hover:underline"
+                      >
+                        {item.ctaLabel} <ArrowUpRight className="w-3.5 h-3.5" />
+                      </a>
+                    ) : (
+                      <Link
+                        to={item.ctaHref}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-stage)] hover:underline"
+                      >
+                        {item.ctaLabel} <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    )}
+                  </div>
+                </SpotlightCard>
               ))}
             </div>
           </div>

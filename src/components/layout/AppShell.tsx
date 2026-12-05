@@ -2,6 +2,10 @@ import { useEffect, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useDeviceTier } from '../../hooks/useDeviceTier'
 import { useLenis } from '../../hooks/useLenis'
+import { ContextCursor } from '../delight/ContextCursor'
+import { EncoreEasterEgg } from '../delight/EncoreEasterEgg'
+import { GhostCursors } from '../delight/GhostCursors'
+import { StageClockProgress } from '../delight/StageClockProgress'
 import { CommandPalette } from './CommandPalette'
 import { Footer } from './Footer'
 import { Navbar } from './Navbar'
@@ -38,6 +42,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
       <Footer />
       <CommandPalette />
+      <StageClockProgress />
+      <ContextCursor />
+      <GhostCursors />
+      <EncoreEasterEgg />
     </div>
   )
 }

@@ -177,6 +177,83 @@
   animation: pulse-live 1.4s ease-in-out infinite;
 }
 
+/* Circular View-Transition Theme Reveal */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Spotlight 3D Tilt & Cursor-Tracking Border Glare */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition:
+    transform 240ms var(--ease-stage),
+    border-color 260ms var(--ease-stage),
+    box-shadow 260ms var(--ease-stage);
+}
+
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    var(--accent-stage-soft),
+    transparent 65%
+  );
+  z-index: 1;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* RGB Chromatic Stage Hover Shift (subtle, zero layout shift) */
+.stage-chroma-hover {
+  transition: text-shadow 220ms ease, filter 220ms ease;
+}
+
+.stage-chroma-hover:hover {
+  text-shadow:
+    -1.5px 0 rgba(0, 229, 255, 0.55),
+    1.5px 0 rgba(255, 59, 107, 0.48);
+}
+
+/* Floating Stage Reaction Animation */
+@keyframes reaction-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.7);
+  }
+  15% {
+    opacity: 1;
+    transform: translate3d(0, -18px, 0) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift-x, 16px), -190px, 0) scale(0.95);
+  }
+}
+
+.animate-reaction-float {
+  animation: reaction-float 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Shape-Morph Stage Seam */
+.stage-morph-seam {
+  clip-path: ellipse(125% 100% at 50% 0%);
+}
+
 /* Reduced Motion Respect */
 @media (prefers-reduced-motion: reduce) {
   html {

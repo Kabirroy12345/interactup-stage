@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
   ChevronDown,
@@ -8,9 +8,12 @@ import {
   Mic,
   Moon,
   Sun,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
+import { soundEngine } from '../../utils/soundEngine'
 import { BrandMark } from '../ui/BrandMark'
 import { MagneticButton } from '../ui/MagneticButton'
 
@@ -24,11 +27,13 @@ const EXPLORE_LINKS = [
 ]
 
 export function Navbar() {
-  const { theme, toggleTheme, locale, toggleLocale, t, setCommandOpen } = useApp()
+  const { theme, toggleTheme, locale, toggleLocale, t, setCommandOpen, soundEnabled, toggleSound } =
+    useApp()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [exploreOpen, setExploreOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
+  const logoClicksRef = useRef<{ count: number; last: number }>({ count: 0, last: 0 })
 
   const [prevPath, setPrevPath] = useState(location.pathname)
   if (prevPath !== location.pathname) {
@@ -53,6 +58,20 @@ export function Navbar() {
     return () => window.removeEventListener('keydown', onKey)
   }, [mobileOpen])
 
+  const handleLogoClick = () => {
+    const now = Date.now()
+    if (now - logoClicksRef.current.last < 650) {
+      logoClicksRef.current.count += 1
+    } else {
+      logoClicksRef.current.count = 1
+    }
+    logoClicksRef.current.last = now
+    if (logoClicksRef.current.count >= 3) {
+      logoClicksRef.current.count = 0
+      window.dispatchEvent(new CustomEvent('interactup:encore'))
+    }
+  }
+
   const primaryLinks = [
     { to: '/', label: t.nav.home },
     { to: '/speak', label: t.nav.speak },
@@ -70,9 +89,15 @@ export function Navbar() {
           : 'bg-transparent border-b border-transparent'
       }`}
     >
-      <div className="stage-container flex items-center justify-between h-16 sm:h-[72px] gap-3">
-        <Link to="/" aria-label="InteractUp Home" className="shrink-0">
-          <BrandMark size={34} />
+      <div className="stage-container flex items-center justify-between h-16 sm:h-[72px] gap-2 min-w-0">
+        <Link
+          to="/"
+          onClick={handleLogoClick}
+          aria-label="InteractUp Home (triple-click for backstage encore)"
+          title="InteractUp Home (psst: triple-click for a surprise)"
+          className="shrink-0 min-w-0"
+        >
+          <BrandMark size={32} />
         </Link>
 
         {/* Desktop Nav */}
@@ -82,6 +107,7 @@ export function Navbar() {
               key={item.to}
               to={item.to}
               end={item.to === '/'}
+              onMouseEnter={() => soundEngine.playTick()}
               className={({ isActive }) =>
                 `px-3 py-2 rounded-full text-sm font-medium transition-colors ${
                   isActive
@@ -98,7 +124,10 @@ export function Navbar() {
           <div className="relative">
             <button
               type="button"
-              onClick={() => setExploreOpen((v) => !v)}
+              onClick={() => {
+                soundEngine.playTick()
+                setExploreOpen((v) => !v)
+              }}
               aria-expanded={exploreOpen}
               aria-haspopup="menu"
               className="inline-flex items-center gap-1 px-3 py-2 rounded-full text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer transition-colors"
@@ -140,16 +169,38 @@ export function Navbar() {
         </nav>
 
         {/* Right Utility Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
-            onClick={() => setCommandOpen(true)}
-            aria-label="Open command palette (Ctrl+K)"
-            title="Quick jump (Ctrl+K)"
+            onClick={() => {
+              soundEngine.playPop()
+              setCommandOpen(true)
+            }}
+            data-cursor="ASK"
+            aria-label="Open command palette and Stage Concierge (Ctrl+K)"
+            title="Quick jump & Stage Concierge (Ctrl+K)"
             className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-mono-tech text-[var(--text-muted)] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] hover:border-[var(--border-accent)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
           >
             <Command className="w-3.5 h-3.5" aria-hidden="true" />
             <span>K</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={soundEnabled ? 'Mute UI micro-sounds' : 'Enable subtle UI micro-sounds'}
+            title={soundEnabled ? 'Sound FX: ON (Click to mute)' : 'Sound FX: Muted (Click to enable)'}
+            className={`hidden md:inline-flex items-center justify-center w-9 h-9 rounded-full border cursor-pointer transition-colors ${
+              soundEnabled
+                ? 'bg-[var(--accent-stage-soft)] border-[var(--border-accent)] text-[var(--accent-stage)]'
+                : 'bg-[var(--bg-elevated)] border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            {soundEnabled ? (
+              <Volume2 className="w-4 h-4" aria-hidden="true" />
+            ) : (
+              <VolumeX className="w-4 h-4" aria-hidden="true" />
+            )}
           </button>
 
           <button
@@ -165,9 +216,10 @@ export function Navbar() {
 
           <button
             type="button"
-            onClick={toggleTheme}
+            onClick={(e) => toggleTheme(e)}
+            data-cursor="MODE"
             aria-label={theme === 'dark' ? 'Switch to Daybreak light theme' : 'Switch to Midnight Neon dark theme'}
-            title={theme === 'dark' ? 'Daybreak Light Theme' : 'Midnight Neon Dark Theme'}
+            title={theme === 'dark' ? 'Daybreak Light Theme (Circular Reveal)' : 'Midnight Neon Dark Theme'}
             className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-hairline)] hover:border-[var(--border-accent)] text-[var(--text-primary)] cursor-pointer transition-colors"
           >
             {theme === 'dark' ? (

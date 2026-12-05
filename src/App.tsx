@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
+import { RouteSkeleton } from './components/layout/RouteSkeleton'
 import { AppProvider } from './context/AppContext'
 import HomePage from './pages/HomePage'
 
@@ -19,23 +20,12 @@ const LaunchpadPage = lazy(() => import('./pages/LaunchpadPage'))
 const PortalPreviewPage = lazy(() => import('./pages/PortalPreviewPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
-function RouteLoader() {
-  return (
-    <div className="min-h-[60vh] flex items-center justify-center">
-      <div className="flex items-center gap-3 font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--text-muted)]">
-        <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent-stage)] animate-pulse-live" />
-        Lighting the stage…
-      </div>
-    </div>
-  )
-}
-
 export default function App() {
   return (
     <AppProvider>
       <BrowserRouter>
         <AppShell>
-          <Suspense fallback={<RouteLoader />}>
+          <Suspense fallback={<RouteSkeleton />}>
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/speak" element={<SpeakBoothPage />} />
