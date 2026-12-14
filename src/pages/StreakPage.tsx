@@ -72,6 +72,18 @@ export default function StreakPage() {
   const [oneSentenceWin, setOneSentenceWin] = useState('')
   const [tone, setTone] = useState<PostTone>('reflective')
   const [copied, setCopied] = useState(false)
+  const [verifyOpen, setVerifyOpen] = useState(false)
+  const [copiedCertId, setCopiedCertId] = useState(false)
+
+  const handleCopyCertId = async () => {
+    try {
+      await navigator.clipboard.writeText(certId)
+      setCopiedCertId(true)
+      window.setTimeout(() => setCopiedCertId(false), 2000)
+    } catch {
+      // ignore
+    }
+  }
 
   const generatedPost = useMemo(
     () => generateLinkedInPost(selectedAccomp, oneSentenceWin, tone),
@@ -260,6 +272,56 @@ export default function StreakPage() {
                     </motion.div>
                   )
                 })}
+            </div>
+
+            {/* Interactive LinkedIn-Verifiable Certificate ID Preview */}
+            <div className="pt-3 border-t border-[var(--border-hairline)] space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                  LinkedIn Credential Preview
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setVerifyOpen((v) => !v)}
+                  className="text-xs font-bold text-[var(--accent-gold)] hover:underline cursor-pointer"
+                >
+                  {verifyOpen ? 'Hide Verification Card' : 'Verify Simulated ID →'}
+                </button>
+              </div>
+
+              {verifyOpen && (
+                <div className="p-4 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-gold)] space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-ok)]">
+                      <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                      Credential Format Verified (Simulator)
+                    </span>
+                    <span className="font-mono-tech text-[10px] text-[var(--accent-gold)]">
+                      {paused ? 'PAUSED · PROTECTED' : 'ACTIVE'}
+                    </span>
+                  </div>
+                  <div className="space-y-1 text-xs">
+                    <div className="text-[var(--text-muted)]">Issuing Organization</div>
+                    <div className="font-semibold text-[var(--text-primary)]">
+                      InteractUp · Registered National-Level NGO
+                    </div>
+                    <div className="text-[var(--text-muted)] pt-1">Credential ID</div>
+                    <div className="font-mono-tech font-bold text-[var(--accent-stage)]">{certId}</div>
+                    <div className="text-[var(--text-muted)] pt-1">Unlocked Tier</div>
+                    <div className="font-semibold text-[var(--text-primary)]">
+                      {currentTier.name} ({wins} Verified Streak {wins === 1 ? 'Win' : 'Wins'})
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyCertId}
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-gold)] cursor-pointer"
+                  >
+                    {copiedCertId ? <Check className="w-3.5 h-3.5 text-[var(--accent-ok)]" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedCertId ? 'Copied Credential ID!' : 'Copy LinkedIn Credential ID'}</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </section>

@@ -3,6 +3,7 @@ import {
   Check,
   Copy,
   Download,
+  Eye,
   Keyboard,
   Lock,
   Mic,
@@ -10,6 +11,7 @@ import {
   Share2,
   Sparkles,
   Square,
+  TrendingUp,
   Volume2,
 } from 'lucide-react'
 import { WaveformCanvas } from '../components/booth/WaveformCanvas'
@@ -33,6 +35,23 @@ interface BrowserSpeechRecognition extends EventTarget {
 }
 
 type BoothMode = 'voice' | 'typed'
+type TopicCategoryFilter = 'All' | BoothTopic['category']
+
+interface LocalBoothRun {
+  id: number
+  score: number
+  wpm: number
+  fillers: number
+  category: string
+}
+
+const TOPIC_CATEGORIES: TopicCategoryFilter[] = [
+  'All',
+  'Stage & Confidence',
+  'Debate Clash',
+  'Founder Pitch',
+  'Campus & Life',
+]
 
 const DURATION_SECONDS = 30
 
@@ -78,7 +97,39 @@ export default function SpeakBoothPage() {
 
   const { theme } = useApp()
   const topics = useMemo(() => dataService.getBoothTopics(), [])
+  const [topicCategory, setTopicCategory] = useState<TopicCategoryFilter>('All')
   const [topic, setTopic] = useState<BoothTopic>(() => topics[0])
+  const [cardPreviewUrl, setCardPreviewUrl] = useState<string | null>(null)
+  const [history, setHistory] = useState<LocalBoothRun[]>(() => {
+    try {
+      const raw = localStorage.getItem('interactup-booth-history-v1')
+      return raw ? (JSON.parse(raw) as LocalBoothRun[]) : []
+    } catch {
+      return []
+    }
+  })
+
+  const logRun = useCallback((result: BoothScorecard) => {
+    if (result.wordCount <= 0) return
+    setHistory((prev) => {
+      const next: LocalBoothRun[] = [
+        ...prev.slice(-4),
+        {
+          id: Date.now(),
+          score: result.fluencyScore,
+          wpm: result.wpm,
+          fillers: result.fillerCount,
+          category: result.topic.category,
+        },
+      ]
+      try {
+        localStorage.setItem('interactup-booth-history-v1', JSON.stringify(next))
+      } catch {
+        // ignore
+      }
+      return next
+    })
+  }, [])
 
   const speechApiSupported = useMemo(() => {
     if (typeof window === 'undefined') return false
@@ -155,24 +206,29 @@ export default function SpeakBoothPage() {
 
       const result = analyzeSpeech(combinedTranscript, topic, elapsed)
       setScorecard(result)
+      setCardPreviewUrl(null)
+      logRun(result)
       setStatusMessage(
         combinedTranscript
           ? 'Round complete! Inspect your on-device diagnostic scorecard below.'
           : 'No words were captured. Try speaking closer to your mic or use Typed Practice Mode.',
       )
     },
-    [teardownMedia, topic],
+    [logRun, teardownMedia, topic],
   )
 
   useEffect(() => {
     return () => teardownMedia()
   }, [teardownMedia])
 
-  const pickRandomTopic = () => {
-    const others = topics.filter((t) => t.id !== topic.id)
-    const next = others[Math.floor(Math.random() * others.length)] ?? topics[0]
+  const pickRandomTopic = (forcedCategory?: TopicCategoryFilter) => {
+    const activeCat = forcedCategory ?? topicCategory
+    const pool = activeCat === 'All' ? topics : topics.filter((t) => t.category === activeCat)
+    const others = pool.filter((t) => t.id !== topic.id)
+    const next = others[Math.floor(Math.random() * others.length)] ?? pool[0] ?? topics[0]
     setTopic(next)
     setScorecard(null)
+    setCardPreviewUrl(null)
   }
 
   const startChallenge = async () => {
@@ -280,8 +336,21 @@ export default function SpeakBoothPage() {
       : 28
     teardownMedia()
     setIsRecording(false)
-    setScorecard(analyzeSpeech(text, topic, elapsed))
+    const result = analyzeSpeech(text, topic, elapsed)
+    setScorecard(result)
+    setCardPreviewUrl(null)
+    logRun(result)
     setStatusMessage('Typed take analyzed on-device! Review your fluency breakdown below.')
+  }
+
+  const handleTogglePreview = () => {
+    if (!scorecard) return
+    if (cardPreviewUrl) {
+      setCardPreviewUrl(null)
+      return
+    }
+    const url = renderScorecardPng(scorecard)
+    if (url) setCardPreviewUrl(url)
   }
 
   const handleDownloadCard = () => {
@@ -390,6 +459,28 @@ export default function SpeakBoothPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Console: Prompt + Waveform + Controls */}
           <div className="lg:col-span-7 stage-card p-6 sm:p-8 space-y-6">
+            {/* Prompt Category Filter Chips */}
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter prompt category">
+              {TOPIC_CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  disabled={isRecording}
+                  onClick={() => {
+                    setTopicCategory(cat)
+                    pickRandomTopic(cat)
+                  }}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-40 ${
+                    topicCategory === cat
+                      ? 'bg-[var(--accent-gold-soft)] border-[var(--border-gold)] text-[var(--accent-gold)]'
+                      : 'bg-[var(--bg-canvas)] border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
             {/* Prompt Bar */}
             <div className="p-5 rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -399,7 +490,7 @@ export default function SpeakBoothPage() {
                 <button
                   type="button"
                   disabled={isRecording}
-                  onClick={pickRandomTopic}
+                  onClick={() => pickRandomTopic()}
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-accent)] disabled:opacity-40 cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -527,6 +618,39 @@ export default function SpeakBoothPage() {
             <p role="status" className="text-xs text-[var(--text-muted)]">
               {statusMessage}
             </p>
+
+            {/* On-Device Personal Practice History Strip */}
+            {history.length > 0 && (
+              <div className="pt-4 border-t border-[var(--border-hairline)] space-y-2.5">
+                <div className="flex items-center justify-between text-xs font-mono-tech">
+                  <span className="inline-flex items-center gap-1.5 uppercase tracking-[0.12em] text-[var(--accent-stage)]">
+                    <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
+                    Your Local Progress ({history.length} {history.length === 1 ? 'round' : 'rounds'})
+                  </span>
+                  <span className="text-[var(--accent-gold)]">
+                    Best: {Math.max(...history.map((h) => h.score))}/100
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  {history.map((run, idx) => (
+                    <div
+                      key={run.id}
+                      className="p-2.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-center"
+                    >
+                      <div className="font-mono-tech text-[10px] text-[var(--text-muted)]">
+                        RUN #{idx + 1}
+                      </div>
+                      <div className="font-display font-extrabold text-base text-[var(--accent-stage)]">
+                        {run.score}
+                      </div>
+                      <div className="font-mono-tech text-[10px] text-[var(--text-secondary)]">
+                        {run.wpm} wpm
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Right Panel: Diagnostic Scorecard & Shareable Exporter */}
@@ -629,16 +753,34 @@ export default function SpeakBoothPage() {
 
                 {/* Share & Export */}
                 <div className="space-y-2.5 pt-1">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <MagneticButton onClick={handleDownloadCard} variant="primary" size="md" className="w-full">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <MagneticButton onClick={handleDownloadCard} variant="primary" size="sm" className="w-full">
                       <Download className="w-4 h-4" />
-                      <span>Download PNG Card</span>
+                      <span>Download PNG</span>
                     </MagneticButton>
-                    <MagneticButton onClick={handleCopySummary} variant="outline" size="md" className="w-full">
+                    <MagneticButton onClick={handleTogglePreview} variant="outline" size="sm" className="w-full">
+                      <Eye className="w-4 h-4" />
+                      <span>{cardPreviewUrl ? 'Hide Card' : 'Preview Card'}</span>
+                    </MagneticButton>
+                    <MagneticButton onClick={handleCopySummary} variant="outline" size="sm" className="w-full">
                       {copiedSummary ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                      <span>{copiedSummary ? 'Copied Summary!' : 'Copy Score'}</span>
+                      <span>{copiedSummary ? 'Copied!' : 'Copy Score'}</span>
                     </MagneticButton>
                   </div>
+
+                  {cardPreviewUrl && (
+                    <div className="p-3 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-gold)] space-y-2">
+                      <div className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[var(--accent-gold)]">
+                        1080×1080 Shareable PNG Preview (Generated Locally)
+                      </div>
+                      <img
+                        src={cardPreviewUrl}
+                        alt="Generated InteractUp 30-Second Speaker Booth Scorecard"
+                        className="w-full rounded-xl border border-[var(--border-hairline)]"
+                      />
+                    </div>
+                  )}
+
                   <MagneticButton
                     href={OUTBOUND_LINKS.speakerBoothShare}
                     external
